@@ -37,17 +37,9 @@ Git to narzędzie do pobierania projektów z internetu. Git Bash to terminal dos
 Otwórz **Git Bash** (wyszukaj go w menu Start) i wpisz:
 
 ```bash
-git clone https://github.com/TWOJA-NAZWA/funkcje-trygonometryczne.git
+git clone https://github.com/malekmaciej/funkcje-trygonometryczne.git
 cd funkcje-trygonometryczne
 ```
-
-Jeśli nie chcesz instalować Gita, możesz pobrać projekt ręcznie: kliknij przycisk **„Code" → „Download ZIP"** na stronie repozytorium, rozpakuj archiwum, a następnie w PowerShell przejdź do folderu z projektem:
-
-```powershell
-cd C:\Users\TwojeImie\Downloads\funkcje-trygonometryczne
-```
-
-> Zastąp ścieżkę rzeczywistą lokalizacją folderu na Twoim komputerze.
 
 ### Krok 3 — Zainstaluj Python i wymagane biblioteki
 
