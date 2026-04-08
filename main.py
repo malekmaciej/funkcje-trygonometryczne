@@ -14,6 +14,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
+from matplotlib.ticker import FuncFormatter
+from fractions import Fraction
 
 
 x = sp.symbols("x")
@@ -88,16 +90,40 @@ class TrigApp(QWidget):
         self.combo.currentIndexChanged.connect(self.update_plot)
         layout.addWidget(self.combo)
 
-        # Suwaki A, B, C
-        self.sliderA = self.create_slider("A", layout)
-        self.sliderB = self.create_slider("B", layout)
-        self.sliderC = self.create_slider("C", layout)
-
         # Pole na ogólne rozwiązanie
         self.solution_label = QLabel("Ogólne rozwiązanie: —")
         layout.addWidget(self.solution_label)
 
         self.update_plot()
+
+    def format_pi(self, value):
+        # wartość w jednostkach π
+        frac = value / np.pi
+
+        # zamiana na ułamek z ograniczeniem mianownika
+        f = Fraction(frac).limit_denominator(12)
+
+        num, den = f.numerator, f.denominator
+
+        # 0
+        if num == 0:
+            return "0"
+
+        # ±π
+        if num == 1 and den == 1:
+            return "π"
+        if num == -1 and den == 1:
+            return "−π"
+
+        # liczba całkowita * π
+        if den == 1:
+            return f"{num}π"
+
+        # ułamek * π
+        return f"{num}π/{den}"
+
+    def pi_formatter(self, value, tick_number):
+        return self.format_pi(value)
 
     def create_slider(self, name, parent_layout):
         box = QHBoxLayout()
@@ -128,21 +154,6 @@ class TrigApp(QWidget):
             except Exception:
                 return None
 
-        # Jeśli pole tekstowe puste → używamy suwaków i dropdowna
-        A = self.sliderA.value() / 10
-        B = self.sliderB.value() / 10
-        C = self.sliderC.value() / 10
-        func = self.combo.currentText()
-
-        if func == "sin":
-            return A * sp.sin(B * x + C)
-        elif func == "cos":
-            return A * sp.cos(B * x + C)
-        elif func == "tan":
-            return A * sp.tan(B * x + C)
-        elif func == "sin + cos":
-            return A * sp.sin(B * x) + sp.cos(C * x)
-
         return None
 
     def update_plot(self):
@@ -164,10 +175,20 @@ class TrigApp(QWidget):
                 pass
 
         numeric = sorted(numeric)
+        # Ticki standardowe co π/2
+        base_ticks = np.arange(-2 * np.pi, 2 * np.pi + 0.1, np.pi / 2)
+
+        # Ticki w miejscach przecięć
+        zero_ticks = np.array(numeric)
+
+        # Połączenie ticków
+        all_ticks = np.unique(np.concatenate([base_ticks, zero_ticks]))
 
         # Rysowanie
         self.fig.clear()
         ax = self.fig.add_subplot(111)
+        ax.xaxis.set_major_formatter(FuncFormatter(self.pi_formatter))
+        ax.set_xticks(all_ticks)
 
         xs = np.linspace(xmin, xmax, 2000)
         try:
@@ -180,6 +201,7 @@ class TrigApp(QWidget):
 
         for r in numeric:
             ax.plot(r, 0, "ro")
+            ax.text(r, 0.1, self.format_pi(r), ha="center")
 
         ax.grid(True)
         ax.legend()
