@@ -3,7 +3,7 @@
 Dwa skrypty Pythona do analizy i wizualizacji równań trygonometrycznych:
 
 - **`oblicz.py`** — rozwiązuje równanie trygonometryczne symbolicznie i numerycznie, rysuje wykres z zaznaczonymi rozwiązaniami.
-- **`main.py`** — interaktywna aplikacja graficzna z suwakami, w której można na żywo modyfikować parametry funkcji i obserwować zmiany na wykresie.
+- **`main.py`** — interaktywna aplikacja graficzna, w której można na żywo modyfikować parametry funkcji i obserwować zmiany na wykresie.
 
 ---
 
